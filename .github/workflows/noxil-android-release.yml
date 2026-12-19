@@ -46,12 +46,13 @@ jobs:
           set -o pipefail
           gradle :app_mojo:assembleFullDebug 2>&1 | tee build.log
 
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
+      - name: Report build failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 12000 build.log > build-error.txt || true
+          gh issue create --repo ${{ github.repository }} --title "Build failure ${{ github.run_id }}" --body-file build-error.txt || true
 
       - name: Rename APK
         run: cp app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk Noxil-Client-Mobile.apk
