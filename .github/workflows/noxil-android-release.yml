@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: false
 
       - name: Get LTW
         uses: dawidd6/action-download-artifact@v6
@@ -40,7 +40,18 @@ jobs:
           java-version: '17'
 
       - name: Build APK
-        run: gradle :app_mojo:assembleFullDebug
+        id: build
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app_mojo:assembleFullDebug 2>&1 | tee build.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Rename APK
         run: cp app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk Noxil-Client-Mobile.apk
