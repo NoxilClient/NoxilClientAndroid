@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
@@ -52,7 +53,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tail -c 12000 build.log > build-error.txt || true
-          gh issue create --repo ${{ github.repository }} --title "Build failure ${{ github.run_id }}" --body-file build-error.txt || true
+          python3 - <<'PY' || true
+          import json, os, urllib.request
+          body = open('build-error.txt').read()
+          req = urllib.request.Request(
+              'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/issues',
+              data=json.dumps({'title': 'Build failure ' + os.environ['GITHUB_RUN_ID'], 'body': body}).encode(),
+              headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'})
+          print(urllib.request.urlopen(req).status)
+          PY
 
       - name: Rename APK
         run: cp app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk Noxil-Client-Mobile.apk
