@@ -295,13 +295,13 @@ public class NoxilFragment extends Fragment {
             action.setAllCaps(false);
             if (isEquipped) {
                 action.setText(R.string.noxil_unequip);
-                action.setOnClickListener(v -> changeCape(id, 0, v));
+                action.setOnClickListener(v -> changeCape(id, 0, (Button) v));
             } else if (isOwned) {
                 action.setText(R.string.noxil_equip);
-                action.setOnClickListener(v -> changeCape(id, 0, v));
+                action.setOnClickListener(v -> changeCape(id, 0, (Button) v));
             } else {
                 action.setText(getString(R.string.noxil_buy_format, price));
-                action.setOnClickListener(v -> changeCape(id, 1, v));
+                action.setOnClickListener(v -> changeCape(id, 1, (Button) v));
             }
             row.addView(action);
             listingsView.addView(row);
