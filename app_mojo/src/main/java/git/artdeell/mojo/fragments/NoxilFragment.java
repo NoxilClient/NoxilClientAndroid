@@ -62,7 +62,7 @@ public class NoxilFragment extends Fragment {
                 } catch (final Exception e) {
                     if (!isAdded()) return;
                     requireActivity().runOnUiThread(() -> {
-                        if (!active) return;
+                        if (!active || !isAdded()) return;
                         loginStatusView.setText(getString(R.string.noxil_login_error, String.valueOf(e.getMessage())));
                         schedulePoll(code, 5000);
                     });
@@ -114,7 +114,7 @@ public class NoxilFragment extends Fragment {
     }
 
     private void renderAccount() {
-        if (accountView == null) return;
+        if (accountView == null || !isAdded()) return;
         boolean signedIn = NoxilApi.isSignedIn(requireContext());
         if (signedIn) {
             accountView.setText(getString(R.string.noxil_signed_in_as, NoxilApi.getUsername(requireContext())));
@@ -140,10 +140,13 @@ public class NoxilFragment extends Fragment {
             try {
                 final JSONObject data = NoxilApi.startDeviceLogin();
                 if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> handleStart(data));
+                requireActivity().runOnUiThread(() -> {
+                    if (isAdded()) handleStart(data);
+                });
             } catch (final Exception e) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
+                    if (!isAdded()) return;
                     signInButton.setEnabled(true);
                     loginStatusView.setText(getString(R.string.noxil_login_error, String.valueOf(e.getMessage())));
                 });
@@ -152,6 +155,7 @@ public class NoxilFragment extends Fragment {
     }
 
     private void handleStart(JSONObject data) {
+        if (!isAdded()) return;
         signInButton.setEnabled(true);
         if (data == null || !data.optBoolean("ok")) {
             loginStatusView.setText(getString(R.string.noxil_login_error, data == null ? "No response" : data.optString("error", "Login failed")));
@@ -183,7 +187,7 @@ public class NoxilFragment extends Fragment {
     }
 
     private void handlePoll(JSONObject data, String code) {
-        if (!active) return;
+        if (!active || !isAdded()) return;
         JSONObject profile = data == null ? null : data.optJSONObject("profile");
         if (data != null && data.optBoolean("ok") && profile != null) {
             pendingDeviceCode = "";
@@ -229,6 +233,7 @@ public class NoxilFragment extends Fragment {
             } catch (final Exception e) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
+                    if (!isAdded()) return;
                     renderAccount();
                     if (active) Toast.makeText(requireContext(), getString(R.string.noxil_login_error, String.valueOf(e.getMessage())), Toast.LENGTH_SHORT).show();
                 });
@@ -237,6 +242,7 @@ public class NoxilFragment extends Fragment {
     }
 
     private void applyState(JSONObject data) {
+        if (!isAdded()) return;
         if (data == null || !data.optBoolean("ok")) {
             renderAccount();
             return;

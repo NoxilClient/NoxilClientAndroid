@@ -62,7 +62,9 @@ public class MainMenuFragment extends Fragment {
         mNoxilButton = view.findViewById(R.id.noxil_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNoxilButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), NoxilFragment.class, NoxilFragment.TAG, null));
+        if (mNoxilButton != null) {
+            mNoxilButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), NoxilFragment.class, NoxilFragment.TAG, null));
+        }
         mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
