@@ -103,10 +103,14 @@ public class MainMenuFragment extends Fragment {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
         if (mNoxilButton != null) {
-            if (NoxilApi.isSignedIn(requireContext())) {
-                mNoxilButton.setText(getString(R.string.noxil_menu_coins, NoxilApi.getCoins(requireContext())));
-            } else {
-                mNoxilButton.setText(R.string.noxil_menu_sign_in);
+            try {
+                if (NoxilApi.isSignedIn(requireContext())) {
+                    mNoxilButton.setText(getString(R.string.noxil_menu_coins, NoxilApi.getCoins(requireContext())));
+                } else {
+                    mNoxilButton.setText(R.string.noxil_menu_sign_in);
+                }
+            } catch (Throwable ignored) {
+                mNoxilButton.setText(R.string.noxil_menu_button);
             }
         }
     }

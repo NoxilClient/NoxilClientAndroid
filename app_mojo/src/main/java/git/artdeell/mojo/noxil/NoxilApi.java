@@ -23,12 +23,23 @@ public final class NoxilApi {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    // Shared preferences can be unavailable for a short moment at boot (for
+    // example before the user unlocks the phone). Never let that crash the app.
+    private static String readString(Context context, String key, String fallback) {
+        try {
+            String value = prefs(context).getString(key, fallback);
+            return value == null ? fallback : value;
+        } catch (Throwable e) {
+            return fallback;
+        }
+    }
+
     public static String getUuid(Context context) {
-        return prefs(context).getString("uuid", "");
+        return readString(context, "uuid", "");
     }
 
     public static String getUsername(Context context) {
-        return prefs(context).getString("username", "");
+        return readString(context, "username", "");
     }
 
     public static boolean isSignedIn(Context context) {
@@ -36,23 +47,36 @@ public final class NoxilApi {
     }
 
     public static int getCoins(Context context) {
-        return prefs(context).getInt("coins", 0);
+        try {
+            return prefs(context).getInt("coins", 0);
+        } catch (Throwable e) {
+            return 0;
+        }
     }
 
     public static void saveAccount(Context context, String uuid, String username, String skinUrl) {
-        prefs(context).edit()
-                .putString("uuid", uuid == null ? "" : uuid.toLowerCase())
-                .putString("username", username == null ? "Player" : username)
-                .putString("skinUrl", skinUrl == null ? "" : skinUrl)
-                .apply();
+        try {
+            prefs(context).edit()
+                    .putString("uuid", uuid == null ? "" : uuid.toLowerCase())
+                    .putString("username", username == null ? "Player" : username)
+                    .putString("skinUrl", skinUrl == null ? "" : skinUrl)
+                    .apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void saveCoins(Context context, int coins) {
-        prefs(context).edit().putInt("coins", coins).apply();
+        try {
+            prefs(context).edit().putInt("coins", coins).apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void clearAccount(Context context) {
-        prefs(context).edit().clear().apply();
+        try {
+            prefs(context).edit().clear().apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     private static JSONObject request(String path, String method, JSONObject body) throws IOException {

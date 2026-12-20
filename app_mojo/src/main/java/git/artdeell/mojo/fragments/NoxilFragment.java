@@ -1,5 +1,6 @@
 package git.artdeell.mojo.fragments;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -48,6 +49,29 @@ public class NoxilFragment extends Fragment {
         super(R.layout.fragment_noxil);
     }
 
+    /** True only when the fragment is attached and its views are alive. */
+    private boolean uiReady() {
+        return isAdded()
+                && getView() != null
+                && accountView != null
+                && coinsView != null
+                && codeView != null
+                && loginStatusView != null
+                && signInButton != null
+                && logoutButton != null
+                && openLinkButton != null
+                && refreshButton != null
+                && listingsView != null;
+    }
+
+    private void toast(String text, int duration) {
+        if (!uiReady()) return;
+        try {
+            Toast.makeText(getContext(), text, duration).show();
+        } catch (Throwable ignored) {
+        }
+    }
+
     private final Runnable pollTask = new Runnable() {
         @Override
         public void run() {
@@ -57,12 +81,15 @@ public class NoxilFragment extends Fragment {
             new Thread(() -> {
                 try {
                     final JSONObject data = NoxilApi.pollDeviceLogin(code);
-                    if (!isAdded()) return;
-                    requireActivity().runOnUiThread(() -> handlePoll(data, code));
+                    final Context context = getContext();
+                    final android.app.Activity activity = getActivity();
+                    if (!isAdded() || context == null || activity == null) return;
+                    activity.runOnUiThread(() -> handlePoll(data, code));
                 } catch (final Exception e) {
-                    if (!isAdded()) return;
-                    requireActivity().runOnUiThread(() -> {
-                        if (!active || !isAdded()) return;
+                    final android.app.Activity activity = getActivity();
+                    if (!isAdded() || activity == null) return;
+                    activity.runOnUiThread(() -> {
+                        if (!active || !uiReady()) return;
                         loginStatusView.setText(getString(R.string.noxil_login_error, String.valueOf(e.getMessage())));
                         schedulePoll(code, 5000);
                     });
@@ -83,6 +110,7 @@ public class NoxilFragment extends Fragment {
         refreshButton = view.findViewById(R.id.noxil_refresh);
         listingsView = view.findViewById(R.id.noxil_listings);
 
+        if (!uiReady()) return;
         signInButton.setOnClickListener(v -> startLogin());
         logoutButton.setOnClickListener(v -> signOut());
         openLinkButton.setOnClickListener(v -> Tools.openURL(requireActivity(), verificationUri));
@@ -95,8 +123,12 @@ public class NoxilFragment extends Fragment {
     public void onResume() {
         super.onResume();
         active = true;
-        renderAccount();
-        if (NoxilApi.isSignedIn(requireContext())) loadState();
+        try {
+            renderAccount();
+            Context context = getContext();
+            if (context != null && NoxilApi.isSignedIn(context)) loadState();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -110,20 +142,32 @@ public class NoxilFragment extends Fragment {
         active = false;
         handler.removeCallbacks(pollTask);
         pendingDeviceCode = "";
+        accountView = null;
+        coinsView = null;
+        codeView = null;
+        loginStatusView = null;
+        signInButton = null;
+        logoutButton = null;
+        openLinkButton = null;
+        refreshButton = null;
+        listingsView = null;
         super.onDestroyView();
     }
 
     private void renderAccount() {
-        if (accountView == null || !isAdded()) return;
-        boolean signedIn = NoxilApi.isSignedIn(requireContext());
+        if (!uiReady()) return;
+        Context context = getContext();
+        if (context == null) return;
+        boolean signedIn = NoxilApi.isSignedIn(context);
         if (signedIn) {
-            accountView.setText(getString(R.string.noxil_signed_in_as, NoxilApi.getUsername(requireContext())));
-            coinsView.setText(getString(R.string.noxil_coins_format, NoxilApi.getCoins(requireContext())));
+            accountView.setText(getString(R.string.noxil_signed_in_as, NoxilApi.getUsername(context)));
+            coinsView.setText(getString(R.string.noxil_coins_format, NoxilApi.getCoins(context)));
             signInButton.setVisibility(View.GONE);
             logoutButton.setVisibility(View.VISIBLE);
         } else {
             accountView.setText(R.string.noxil_not_signed_in);
             coinsView.setText("");
+            signInButton.setEnabled(true);
             signInButton.setVisibility(View.VISIBLE);
             logoutButton.setVisibility(View.GONE);
             codeView.setVisibility(View.GONE);
@@ -134,19 +178,20 @@ public class NoxilFragment extends Fragment {
     }
 
     private void startLogin() {
+        if (!uiReady()) return;
         signInButton.setEnabled(false);
         loginStatusView.setText(R.string.noxil_contacting_microsoft);
         new Thread(() -> {
             try {
                 final JSONObject data = NoxilApi.startDeviceLogin();
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
-                    if (isAdded()) handleStart(data);
-                });
+                final android.app.Activity activity = getActivity();
+                if (!isAdded() || activity == null) return;
+                activity.runOnUiThread(() -> handleStart(data));
             } catch (final Exception e) {
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
-                    if (!isAdded()) return;
+                final android.app.Activity activity = getActivity();
+                if (!isAdded() || activity == null) return;
+                activity.runOnUiThread(() -> {
+                    if (!uiReady()) return;
                     signInButton.setEnabled(true);
                     loginStatusView.setText(getString(R.string.noxil_login_error, String.valueOf(e.getMessage())));
                 });
@@ -155,7 +200,7 @@ public class NoxilFragment extends Fragment {
     }
 
     private void handleStart(JSONObject data) {
-        if (!isAdded()) return;
+        if (!uiReady()) return;
         signInButton.setEnabled(true);
         if (data == null || !data.optBoolean("ok")) {
             loginStatusView.setText(getString(R.string.noxil_login_error, data == null ? "No response" : data.optString("error", "Login failed")));
@@ -187,7 +232,9 @@ public class NoxilFragment extends Fragment {
     }
 
     private void handlePoll(JSONObject data, String code) {
-        if (!active || !isAdded()) return;
+        if (!active || !uiReady()) return;
+        Context context = getContext();
+        if (context == null) return;
         JSONObject profile = data == null ? null : data.optJSONObject("profile");
         if (data != null && data.optBoolean("ok") && profile != null) {
             pendingDeviceCode = "";
@@ -195,12 +242,12 @@ public class NoxilFragment extends Fragment {
             String uuid = profile.optString("uuid", "");
             String username = profile.optString("username", "Player");
             String skinUrl = profile.optString("skinUrl", "");
-            NoxilApi.saveAccount(requireContext(), uuid, username, skinUrl);
+            NoxilApi.saveAccount(context, uuid, username, skinUrl);
             new Thread(() -> NoxilApi.rememberUser(uuid, username)).start();
             codeView.setVisibility(View.GONE);
             openLinkButton.setVisibility(View.GONE);
-            loginStatusView.setText(getString(R.string.noxil_welcome, NoxilApi.getUsername(requireContext())));
-            Toast.makeText(requireContext(), getString(R.string.noxil_welcome, NoxilApi.getUsername(requireContext())), Toast.LENGTH_SHORT).show();
+            loginStatusView.setText(getString(R.string.noxil_welcome, NoxilApi.getUsername(context)));
+            toast(getString(R.string.noxil_welcome, NoxilApi.getUsername(context)), Toast.LENGTH_SHORT);
             renderAccount();
             loadState();
             return;
@@ -214,42 +261,51 @@ public class NoxilFragment extends Fragment {
     }
 
     private void signOut() {
+        if (!uiReady()) return;
+        Context context = getContext();
+        if (context == null) return;
         pendingDeviceCode = "";
         handler.removeCallbacks(pollTask);
-        NoxilApi.clearAccount(requireContext());
+        NoxilApi.clearAccount(context);
         renderAccount();
-        Toast.makeText(requireContext(), R.string.noxil_signed_out, Toast.LENGTH_SHORT).show();
+        toast(getString(R.string.noxil_signed_out), Toast.LENGTH_SHORT);
     }
 
     private void loadState() {
-        if (!isAdded() || !NoxilApi.isSignedIn(requireContext())) return;
-        final String uuid = NoxilApi.getUuid(requireContext());
+        if (!uiReady()) return;
+        Context context = getContext();
+        if (context == null || !NoxilApi.isSignedIn(context)) return;
+        final String uuid = NoxilApi.getUuid(context);
         coinsView.setText(R.string.noxil_loading);
         new Thread(() -> {
             try {
                 final JSONObject data = NoxilApi.fetchState(uuid);
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> applyState(data));
+                final android.app.Activity activity = getActivity();
+                if (!isAdded() || activity == null) return;
+                activity.runOnUiThread(() -> applyState(data));
             } catch (final Exception e) {
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
-                    if (!isAdded()) return;
+                final android.app.Activity activity = getActivity();
+                if (!isAdded() || activity == null) return;
+                activity.runOnUiThread(() -> {
+                    if (!uiReady()) return;
                     renderAccount();
-                    if (active) Toast.makeText(requireContext(), getString(R.string.noxil_login_error, String.valueOf(e.getMessage())), Toast.LENGTH_SHORT).show();
+                    if (active) toast(getString(R.string.noxil_login_error, String.valueOf(e.getMessage())), Toast.LENGTH_SHORT);
                 });
             }
         }).start();
     }
 
     private void applyState(JSONObject data) {
-        if (!isAdded()) return;
+        if (!uiReady()) return;
+        Context context = getContext();
+        if (context == null) return;
         if (data == null || !data.optBoolean("ok")) {
             renderAccount();
             return;
         }
         int coins = data.optInt("coins", 0);
-        NoxilApi.saveCoins(requireContext(), coins);
-        accountView.setText(getString(R.string.noxil_signed_in_as, NoxilApi.getUsername(requireContext())));
+        NoxilApi.saveCoins(context, coins);
+        accountView.setText(getString(R.string.noxil_signed_in_as, NoxilApi.getUsername(context)));
         coinsView.setText(getString(R.string.noxil_coins_format, coins));
 
         List<Integer> owned = new ArrayList<>();
@@ -261,13 +317,16 @@ public class NoxilFragment extends Fragment {
         }
         int equipped = data.isNull("equipped") ? 0 : data.optInt("equipped", 0);
         JSONArray listings = data.optJSONArray("listings");
-        renderListings(listings == null ? new JSONArray() : listings, owned, equipped, NoxilApi.getUuid(requireContext()));
+        renderListings(listings == null ? new JSONArray() : listings, owned, equipped, NoxilApi.getUuid(context));
     }
 
     private void renderListings(JSONArray listings, List<Integer> owned, int equipped, String myUuid) {
+        if (!uiReady()) return;
+        Context context = getContext();
+        if (context == null) return;
         listingsView.removeAllViews();
         if (listings.length() == 0) {
-            TextView empty = new TextView(requireContext());
+            TextView empty = new TextView(context);
             empty.setText(R.string.noxil_no_capes);
             empty.setTextColor(Color.parseColor("#B2B2B2"));
             listingsView.addView(empty);
@@ -285,19 +344,19 @@ public class NoxilFragment extends Fragment {
             boolean isOwned = isMine || owned.contains(id);
             boolean isEquipped = equipped == id;
 
-            LinearLayout row = new LinearLayout(requireContext());
+            LinearLayout row = new LinearLayout(context);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(0, 12, 0, 12);
 
-            TextView info = new TextView(requireContext());
+            TextView info = new TextView(context);
             info.setText(getString(R.string.noxil_cape_info, name, author, price));
             info.setTextColor(Color.WHITE);
             info.setTypeface(Typeface.DEFAULT_BOLD);
             info.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(info);
 
-            Button action = new Button(requireContext());
+            Button action = new Button(context);
             action.setAllCaps(false);
             if (isEquipped) {
                 action.setText(R.string.noxil_unequip);
@@ -315,28 +374,34 @@ public class NoxilFragment extends Fragment {
     }
 
     private void changeCape(final int capeId, final int mode, final Button button) {
-        if (!isAdded() || !NoxilApi.isSignedIn(requireContext())) return;
-        final String uuid = NoxilApi.getUuid(requireContext());
+        if (!uiReady()) return;
+        final Context context = getContext();
+        if (context == null || !NoxilApi.isSignedIn(context)) return;
+        final String uuid = NoxilApi.getUuid(context);
         button.setEnabled(false);
         new Thread(() -> {
             try {
                 final JSONObject res = mode == 1 ? NoxilApi.buyCape(uuid, capeId) : NoxilApi.equipCape(uuid, capeId);
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
+                final android.app.Activity activity = getActivity();
+                if (!isAdded() || activity == null) return;
+                activity.runOnUiThread(() -> {
                     if (button.isAttachedToWindow()) button.setEnabled(true);
                     if (res != null && res.optBoolean("ok")) {
                         int msg = mode == 1 ? R.string.noxil_bought : (capeId == 0 ? R.string.noxil_cape_removed : R.string.noxil_equipped);
-                        if (isAdded()) Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
-                        loadState();
-                    } else {
-                        if (isAdded()) Toast.makeText(requireContext(), getString(R.string.noxil_login_error, res == null ? "Error" : res.optString("error", "Error")), Toast.LENGTH_LONG).show();
+                        if (uiReady()) {
+                            toast(getString(msg), Toast.LENGTH_SHORT);
+                            loadState();
+                        }
+                    } else if (uiReady()) {
+                        toast(getString(R.string.noxil_login_error, res == null ? "Error" : res.optString("error", "Error")), Toast.LENGTH_LONG);
                     }
                 });
             } catch (final Exception e) {
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
+                final android.app.Activity activity = getActivity();
+                if (!isAdded() || activity == null) return;
+                activity.runOnUiThread(() -> {
                     if (button.isAttachedToWindow()) button.setEnabled(true);
-                    if (isAdded()) Toast.makeText(requireContext(), getString(R.string.noxil_login_error, String.valueOf(e.getMessage())), Toast.LENGTH_LONG).show();
+                    if (uiReady()) toast(getString(R.string.noxil_login_error, String.valueOf(e.getMessage())), Toast.LENGTH_LONG);
                 });
             }
         }).start();
