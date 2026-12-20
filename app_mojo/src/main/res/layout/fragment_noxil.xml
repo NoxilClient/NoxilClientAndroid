@@ -44,7 +44,7 @@
             android:layout_marginTop="@dimen/_10sdp"
             android:backgroundTint="@color/noxil_accent"
             android:text="@string/noxil_sign_in"
-            android:textColor="#FFFFFF" />
+            android:textColor="#0A0D0A" />
 
         <Button
             android:id="@+id/noxil_logout"
