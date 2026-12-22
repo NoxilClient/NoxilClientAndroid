@@ -3,15 +3,19 @@
     <color name="control_button_color">#4CC4C4C4</color>
     <color name="control_button_pressed_color">#4D000000</color>
 
-    <color name="minebutton_color">#a6ff00</color>
-    <color name="minebutton_secondary">#141914</color>
-    <color name="background_app">#0a0d0a</color>
+    <color name="minebutton_color">#f5b800</color>
+    <color name="minebutton_secondary">#123a68</color>
+    <color name="background_app">#2d78c2</color>
     <color name="divider">@color/background_overlay</color>
-    <color name="background_overlay">#232b23</color>
-    <color name="background_status_bar">#0a0d0a</color>
-    <color name="background_bottom_bar">#0d100d</color>
-    <color name="noxil_accent">#a6ff00</color>
-    <color name="noxil_accent_soft">#23380a</color>
+    <color name="background_overlay">#3a88d2</color>
+    <color name="background_status_bar">#0f2c52</color>
+    <color name="background_bottom_bar">#0f2c52</color>
+    <color name="noxil_accent">#f5b800</color>
+    <color name="noxil_accent_ink">#1a1404</color>
+    <color name="noxil_sidebar">#0f2c52</color>
+    <color name="noxil_card">#3a88d2</color>
+    <color name="noxil_card_stroke">#66cfe6ff</color>
+    <color name="noxil_accent_soft">#6b5000</color>
     <color name="icon_outline_color">#FFFFFF</color>
 
     <color name="primary_text">#FFFFFF</color>

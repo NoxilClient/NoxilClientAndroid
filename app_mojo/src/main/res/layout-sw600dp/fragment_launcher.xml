@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_menu_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app"
+    android:orientation="horizontal">
+
+    <!-- Left sidebar: brand + navigation, like the desktop launcher -->
+    <LinearLayout
+        android:layout_width="232dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/noxil_sidebar_bg"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:contentDescription="@string/noxil_title"
+            android:scaleType="fitStart"
+            android:src="@drawable/noxil_wordmark" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/noxil_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/noxil_tab_btn"
+            android:gravity="center_vertical|start"
+            android:paddingStart="14dp"
+            android:paddingEnd="10dp"
+            android:text="@string/noxil_tab_market"
+            android:textAllCaps="true"
+            android:textColor="@color/noxil_accent"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/news_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:drawableStart="@drawable/ic_px_book"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="@string/noxil_tab_news"
+            android:textColor="@color/primary_text"
+            android:textSize="12sp" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/social_media_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:drawableStart="@drawable/ic_social_media"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="@string/noxil_tab_community"
+            android:textColor="@color/primary_text"
+            android:textSize="12sp" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/custom_control_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:drawableStart="@drawable/ic_px_gamepad"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="@string/noxil_tab_controls"
+            android:textColor="@color/primary_text"
+            android:textSize="12sp" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/install_jar_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:drawableStart="@drawable/ic_px_java_run"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="@string/noxil_tab_install"
+            android:textColor="@color/primary_text"
+            android:textSize="12sp" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/share_logs_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:drawableStart="@drawable/ic_px_sharelog"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="@string/noxil_tab_logs"
+            android:textColor="@color/primary_text"
+            android:textSize="12sp" />
+
+        <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/open_files_button"
+            style="@style/LauncherMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:drawableStart="@drawable/ic_px_folder"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical|start"
+            android:paddingStart="12dp"
+            android:text="@string/noxil_tab_folder"
+            android:textColor="@color/primary_text"
+            android:textSize="12sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingBottom="4dp"
+            android:text="@string/noxil_tablet_version"
+            android:textColor="@color/noxil_accent"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <com.kdt.mcgui.mcVersionSpinner
+            android:id="@+id/mc_version_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@drawable/noxil_card_bg"
+            android:drawableEnd="@drawable/spinner_arrow"
+            app:drawableEndPadding="8dp"
+            app:drawableEndSize="12dp"
+            app:drawableStartIntegerScaling="true"
+            app:drawableStartSize="30dp" />
+    </LinearLayout>
+
+    <!-- Main content -->
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="36dp"
+            android:paddingTop="22dp"
+            android:paddingEnd="36dp"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:layout_width="320dp"
+                android:layout_height="58dp"
+                android:contentDescription="@string/noxil_title"
+                android:scaleType="fitCenter"
+                android:src="@drawable/noxil_wordmark" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/noxil_tablet_tagline"
+                android:textColor="#e8f3ff"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/noxil_tablet_profile"
+                    android:textColor="#e8f3ff"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/edit_profile_button"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:contentDescription="@string/noxil_tablet_profile"
+                    android:src="@drawable/ic_px_edit" />
+            </LinearLayout>
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/play_button"
+                android:layout_width="match_parent"
+                android:layout_height="62dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/noxil_tablet_launch"
+                android:textAllCaps="true"
+                android:textSize="17sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/noxil_tablet_news"
+                android:textColor="@color/noxil_accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/noxil_card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/noxil_tablet_news_1_title"
+                        android:textColor="@color/primary_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/noxil_tablet_news_1_body"
+                        android:textColor="#e0eefc"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/noxil_card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/noxil_tablet_news_2_title"
+                        android:textColor="@color/primary_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/noxil_tablet_news_2_body"
+                        android:textColor="#e0eefc"
+                        android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/noxil_card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/noxil_tablet_news_3_title"
+                        android:textColor="@color/primary_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/noxil_tablet_news_3_body"
+                        android:textColor="#e0eefc"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/noxil_card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/noxil_tablet_news_4_title"
+                        android:textColor="@color/primary_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/noxil_tablet_news_4_body"
+                        android:textColor="#e0eefc"
+                        android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

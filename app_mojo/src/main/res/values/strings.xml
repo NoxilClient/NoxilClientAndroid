@@ -594,4 +594,25 @@
     <string name="noxil_bought">Cape bought!</string>
     <string name="noxil_equipped">Cape equipped!</string>
     <string name="noxil_cape_removed">Cape removed.</string>
+
+    <string name="noxil_tab_market">MARKETPLACE</string>
+    <string name="noxil_tab_news">NEWS</string>
+    <string name="noxil_tab_community">COMMUNITY</string>
+    <string name="noxil_tab_controls">CONTROLS</string>
+    <string name="noxil_tab_install">INSTALL MOD</string>
+    <string name="noxil_tab_logs">SHARE LOGS</string>
+    <string name="noxil_tab_folder">OPEN FOLDER</string>
+    <string name="noxil_tablet_tagline">FASTER. LIGHTER. DEADLIER.</string>
+    <string name="noxil_tablet_version">VERSION</string>
+    <string name="noxil_tablet_profile">PROFILE</string>
+    <string name="noxil_tablet_launch">LAUNCH</string>
+    <string name="noxil_tablet_news">NEWS</string>
+    <string name="noxil_tablet_news_1_title">All 3 versions finished</string>
+    <string name="noxil_tablet_news_1_body">Fabric 26.3, 1.21.11 and 1.8.9 are ready to launch.</string>
+    <string name="noxil_tablet_news_2_title">Built-in Mod Antivirus</string>
+    <string name="noxil_tablet_news_2_body">Mod scanning and smart crash fixes are coming to Noxil.</string>
+    <string name="noxil_tablet_news_3_title">Noxil Marketplace</string>
+    <string name="noxil_tablet_news_3_body">Buy, create and equip capes with Noxil Coins.</string>
+    <string name="noxil_tablet_news_4_title">Free Server Hosting</string>
+    <string name="noxil_tablet_news_4_body">Free Noxil server hosting is on the way.</string>
 </resources>
